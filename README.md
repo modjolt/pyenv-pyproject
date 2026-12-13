@@ -8,7 +8,7 @@ In [pyenv](https://github.com/pyenv/pyenv) **v2.9.0**, with `PYENV_PYPROJECT=1` 
 
 ## Try this mod
 
-**Where it works** (ModJolt 0.4.0-rc.2, adding this mod as someone else's code):
+**Where it works** (ModJolt 0.4.0-rc.3, adding this mod as someone else's code):
 
 | System | This mod | How we know |
 |---|---|---|
@@ -20,7 +20,7 @@ Build notes: No install or build step: pyenv is plain bash. Set `PYENV_PYPROJECT
 Paste this into Claude Code on your Mac (on Linux this mod is not yet verified):
 
 ```text
-Give me pyenv/pyenv with this exact mod: https://github.com/modjolt/pyenv-pyproject/tree/686e582a12feda02aa734bc4a311f36f35c1ca6c/pyproject and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.2 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 09773da947a08d640c4d4aff7e0b2ada770cc4765cc15750557ea306b13207db. Use a fresh copy of the pyenv version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me pyenv/pyenv with this exact mod: https://github.com/modjolt/pyenv-pyproject/tree/686e582a12feda02aa734bc4a311f36f35c1ca6c/pyproject and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.3 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 0157dd5af28eb511f6777d3ef3fb35b0e6e86d9928a8ddb3c059999b18410053. Use a fresh copy of the pyenv version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
 ```
 
 This link is pinned to one exact version (commit `686e582a12feda02aa734bc4a311f36f35c1ca6c`); this page can change, the pinned files can't.
