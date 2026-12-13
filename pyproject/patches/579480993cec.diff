@@ -1,0 +1,213 @@
+diff --git a/libexec/pyenv-version-name b/libexec/pyenv-version-name
+index b64083e3d0f8eb5586911cd918e70bf5ca97a906..e48492d7133795d9b4e5f69b73f7b0356274597d 100755
+--- a/libexec/pyenv-version-name
++++ b/libexec/pyenv-version-name
+@@ -23,7 +23,15 @@ done
+ 
+ if [ -z "${PYENV_VERSION:-}" ]; then
+   PYENV_VERSION_FILE="$(pyenv-version-file)"
+-  PYENV_VERSION="$(pyenv-version-file-read "$PYENV_VERSION_FILE" || true)"
++  # Opt-in: with no .python-version found, use `requires-python' from pyproject.toml
++  if [[ ${PYENV_PYPROJECT:-} == 1 && $PYENV_VERSION_FILE == "${PYENV_ROOT}/version" ]] &&
++     PYENV_VERSION="$(pyenv-version-pyproject)"; then
++    :
++  elif [[ $? -eq 2 ]]; then
++    exit 1
++  else
++    PYENV_VERSION="$(pyenv-version-file-read "$PYENV_VERSION_FILE" || true)"
++  fi
+ fi
+ 
+ OLDIFS="$IFS"
+diff --git a/libexec/pyenv-version-origin b/libexec/pyenv-version-origin
+index bf4321abc1255075f4fdba1d364e3d199653839c..a0fd9388145d9c7f7669adc1574c0b1c31488f8c 100755
+--- a/libexec/pyenv-version-origin
++++ b/libexec/pyenv-version-origin
+@@ -21,5 +21,12 @@ if [[ -n ${PYENV_VERSION_ORIGIN:-} ]]; then
+ elif [[ -n ${PYENV_VERSION:-} ]]; then
+   echo "PYENV_VERSION environment variable"
+ else
+-  pyenv-version-file
++  PYENV_VERSION_FILE="$(pyenv-version-file)"
++  # Opt-in: with no .python-version found, the pyproject.toml that `pyenv version-name' used
++  if [[ ${PYENV_PYPROJECT:-} == 1 && $PYENV_VERSION_FILE == "${PYENV_ROOT}/version" ]] &&
++     pyenv-version-pyproject >/dev/null 2>&1; then
++    pyenv-version-pyproject --origin
++  else
++    echo "$PYENV_VERSION_FILE"
++  fi
+ fi
+diff --git a/libexec/pyenv-version-pyproject b/libexec/pyenv-version-pyproject
+new file mode 100755
+index 0000000000000000000000000000000000000000..ed2ed13d2cf0f0dbe84bb76f750901e0a74ce90e
+--- /dev/null
++++ b/libexec/pyenv-version-pyproject
+@@ -0,0 +1,168 @@
++#!/usr/bin/env bash
++# Summary: Pick a version from `requires-python' in the nearest pyproject.toml
++# Usage: pyenv version-pyproject [--origin]
++#
++# Used by `pyenv version-name' and `pyenv version-origin' when
++# PYENV_PYPROJECT=1 and no .python-version file is found.
++# Prints the highest installed CPython version (like `3.12.4') that satisfies
++# `requires-python' in the `[project]' table of the nearest pyproject.toml,
++# or with --origin, the path of that pyproject.toml.
++#
++# Exit status: 0 found; 1 no pyproject.toml with `requires-python' applies
++# (the caller falls back to the global version); 2 it applies but no installed
++# version satisfies it, or the value is not supported (message on stderr).
++#
++# Supported: `==', `!=', `<', `<=', `>', `>=', `~=', comma-separated, and
++# `.*' with `==' and `!='. Only a one-line string value is read; the file
++# is never evaluated.
++set -euo pipefail
++[ -n "${PYENV_DEBUG:-}" ] && set -x
++
++origin=
++[[ ${1:-} == --origin ]] && origin=1
++
++find_pyproject() {
++  local root="${1:?}"
++  [[ $root != /* ]] && root=$(CDPATH= cd -- "$root" && pwd)
++  root="${root%/}"
++  while true; do
++    if [[ -f $root/pyproject.toml ]]; then
++      echo "$root/pyproject.toml"
++      return 0
++    fi
++    [[ -n $root ]] || break
++    root="${root%/*}"
++  done
++  return 1
++}
++
++# Prints the raw `requires-python' string of [project]; exit 1 if there is none.
++read_requires_python() {
++  local line table= key_re value
++  local sq="'"
++  local project_re='^[[:space:]]*\[[[:space:]]*project[[:space:]]*\][[:space:]]*(#.*)?$'
++  key_re='^[[:space:]]*(project\.)?("requires-python"|requires-python)[[:space:]]*=[[:space:]]*(.*)$'
++  while IFS= read -r line || [[ -n $line ]]; do
++    line="${line%$'\r'}"
++    # a table header: [project], or any other table or array of tables
++    if [[ $line =~ $project_re ]]; then table=project; continue; fi
++    if [[ $line =~ ^[[:space:]]*\[ ]]; then table=other; continue; fi
++    [[ $line =~ $key_re ]] || continue
++    # `project.requires-python = ...' at top level, or `requires-python' inside [project]
++    if [[ -n ${BASH_REMATCH[1]} ]]; then [[ -z $table ]] || continue
++    else [[ $table == project ]] || continue
++    fi
++    value="${BASH_REMATCH[3]}"
++    if [[ $value =~ ^\"([^\"\\]*)\"[[:space:]]*(#.*)?$ ]]; then
++      echo "${BASH_REMATCH[1]}"
++    elif [[ $value =~ ^${sq}([^${sq}]*)${sq}[[:space:]]*(#.*)?$ ]]; then
++      echo "${BASH_REMATCH[1]}"
++    else
++      echo "pyenv: unsupported requires-python value in $file (only a one-line string is read)" >&2
++      exit 2
++    fi
++    return 0
++  done < "$file"
++  return 1
++}
++
++# vercmp A B: sets cmp to -1, 0 or 1 (missing parts count as 0, as in PEP 440)
++vercmp() {
++  local IFS=.
++  local -a a=($1) b=($2)
++  local i n=${#a[@]}
++  (( ${#b[@]} > n )) && n=${#b[@]}
++  for (( i = 0; i < n; i++ )); do
++    local x=$(( 10#${a[i]:-0} )) y=$(( 10#${b[i]:-0} ))
++    if (( x < y )); then cmp=-1; return; fi
++    if (( x > y )); then cmp=1; return; fi
++  done
++  cmp=0
++}
++
++# prefix_match V P: V's first parts equal all parts of P
++prefix_match() {
++  local IFS=.
++  local -a a=($1) b=($2)
++  local i
++  for (( i = 0; i < ${#b[@]}; i++ )); do
++    (( 10#${a[i]:-0} == 10#${b[i]} )) || return 1
++  done
++}
++
++unsupported() {
++  echo "pyenv: unsupported requires-python \`$spec' in $file" >&2
++  exit 2
++}
++
++# satisfies V: V meets every clause in ${clauses[@]}
++satisfies() {
++  local v="$1" c op ver cmp
++  for c in "${clauses[@]}"; do
++    op="${c%%[0-9]*}"; ver="${c#"$op"}"
++    case "$op" in
++    "==" | "!=" )
++      if [[ $ver == *.\* ]]; then
++        if prefix_match "$v" "${ver%.\*}"; then cmp=0; else cmp=1; fi
++      else
++        vercmp "$v" "$ver"
++      fi
++      if [[ $op == "==" ]]; then (( cmp == 0 )) || return 1; else (( cmp != 0 )) || return 1; fi
++      ;;
++    "<" ) vercmp "$v" "$ver"; (( cmp < 0 )) || return 1 ;;
++    "<=" ) vercmp "$v" "$ver"; (( cmp <= 0 )) || return 1 ;;
++    ">" ) vercmp "$v" "$ver"; (( cmp > 0 )) || return 1 ;;
++    ">=" ) vercmp "$v" "$ver"; (( cmp >= 0 )) || return 1 ;;
++    "~=" )
++      vercmp "$v" "$ver"; (( cmp >= 0 )) || return 1
++      prefix_match "$v" "${ver%.*}" || return 1
++      ;;
++    esac
++  done
++}
++
++file="$(find_pyproject "${PYENV_DIR:-$PWD}")" || {
++  [[ ${PYENV_DIR:-$PWD} != "$PWD" ]] && file="$(find_pyproject "$PWD")"
++} || exit 1
++
++spec="$(read_requires_python)" || exit $?
++
++if [[ -n $origin ]]; then
++  echo "$file"
++  exit 0
++fi
++
++# Split on commas, drop whitespace, check every clause before using any.
++clauses=()
++OLDIFS="$IFS"; IFS=,
++set -f
++for c in $spec; do
++  c="${c//[[:space:]]/}"
++  [[ -n $c ]] || continue
++  if [[ $c =~ ^(==|!=)[0-9]+(\.[0-9]+)*(\.\*)?$ || $c =~ ^(<|<=|>|>=)[0-9]+(\.[0-9]+)*$ || $c =~ ^~=[0-9]+(\.[0-9]+)+$ ]]; then
++    clauses+=("$c")
++  else
++    set +f; IFS="$OLDIFS"; unsupported
++  fi
++done
++set +f
++IFS="$OLDIFS"
++(( ${#clauses[@]} )) || unsupported
++
++best=
++for path in "${PYENV_ROOT}/versions/"*; do
++  v="${path##*/}"
++  # plain CPython releases only (no flavors, prereleases or virtualenvs)
++  [[ $v =~ ^[0-9]+(\.[0-9]+)*$ && -d $path ]] || continue
++  satisfies "$v" || continue
++  if [[ -n $best ]]; then
++    vercmp "$v" "$best"; (( cmp > 0 )) || continue
++  fi
++  best="$v"
++done
++
++if [[ -z $best ]]; then
++  echo "pyenv: no installed Python version satisfies requires-python \`$spec' (set by $file)" >&2
++  exit 2
++fi
++echo "$best"

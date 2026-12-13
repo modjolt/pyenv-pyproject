@@ -1,0 +1,53 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.4.0-rc.2",
+  "id": "pyproject",
+  "title": "pyenv picks the Python version from pyproject.toml requires-python (opt-in)",
+  "author": "ModJolt",
+  "app": "pyenv/pyenv",
+  "upstream": "https://github.com/pyenv/pyenv.git",
+  "base": {
+    "ref": "v2.9.0",
+    "sha": "579480993cecb3f229444625cda43114795a02fa"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "requires-python-picked",
+      "run": "bash \"$MODJOLT_CHECKS/proof.sh\""
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "bash \"$MODJOLT_CHECKS/guard.sh\""
+    }
+  ],
+  "files": [
+    "libexec/pyenv-version-name",
+    "libexec/pyenv-version-origin",
+    "libexec/pyenv-version-pyproject"
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "requires-python-picked"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "v2.9.0",
+      "commit": "579480993cecb3f229444625cda43114795a02fa",
+      "os": "darwin-arm64",
+      "node": "22.22.1",
+      "date": "2026-12-13"
+    }
+  },
+  "setup": {
+    "run": "PYENV_PYPROJECT=1 {copy}/bin/pyenv"
+  },
+  "hash": "e2f34c36da4362012e36ac69d16e518fa57466b7565f627ba6f1fa80516eb141"
+}

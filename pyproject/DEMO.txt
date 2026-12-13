@@ -1,0 +1,73 @@
+# pyenv with the pyproject mod (activated copy), fake installed versions
+
+$ pyenv versions
+  system
+* 3.10.14 (set by ~/.pyenv/version)
+  3.11.9
+  3.12.4
+  3.12.10
+  3.13.1
+[exit 0]
+
+$ cd projects/acme-api; grep requires-python pyproject.toml
+requires-python = ">=3.11,<3.13"
+
+$ pyenv version            # stock (not opted in)
+3.10.14 (set by ~/.pyenv/version)
+[exit 0]
+
+$ PYENV_PYPROJECT=1 pyenv version
+3.12.10 (set by ~/projects/acme-api/pyproject.toml)
+[exit 0]
+
+$ cd projects/acme-api/src; grep requires-python pyproject.toml
+requires-python = ">=3.11,<3.13"
+
+$ pyenv version            # stock (not opted in)
+3.10.14 (set by ~/.pyenv/version)
+[exit 0]
+
+$ PYENV_PYPROJECT=1 pyenv version
+3.12.10 (set by ~/projects/acme-api/pyproject.toml)
+[exit 0]
+
+$ cd projects/widget-lib; grep requires-python pyproject.toml
+requires-python = "~=3.12.0"
+
+$ pyenv version            # stock (not opted in)
+3.10.14 (set by ~/.pyenv/version)
+[exit 0]
+
+$ PYENV_PYPROJECT=1 pyenv version
+3.12.10 (set by ~/projects/widget-lib/pyproject.toml)
+[exit 0]
+
+$ cd projects/legacy-tool; grep requires-python pyproject.toml
+requires-python = ">=3.8"
+
+$ pyenv version            # stock (not opted in)
+3.11.9 (set by ~/projects/legacy-tool/.python-version)
+[exit 0]
+
+$ PYENV_PYPROJECT=1 pyenv version
+3.11.9 (set by ~/projects/legacy-tool/.python-version)
+[exit 0]
+
+$ cd projects/future-app; grep requires-python pyproject.toml
+requires-python = ">=3.15"
+
+$ pyenv version            # stock (not opted in)
+3.10.14 (set by ~/.pyenv/version)
+[exit 0]
+
+$ PYENV_PYPROJECT=1 pyenv version
+pyenv: no installed Python version satisfies requires-python `>=3.15' (set by ~/projects/future-app/pyproject.toml)
+[exit 1]
+
+$ cd projects/acme-api; PYENV_PYPROJECT=1 pyenv exec python
+Python 3.12.10
+[exit 0]
+
+$ PYENV_PYPROJECT=1 PYENV_VERSION=3.13.1 pyenv version   # PYENV_VERSION still wins
+3.13.1 (set by PYENV_VERSION environment variable)
+[exit 0]

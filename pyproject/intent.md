@@ -1,0 +1,1 @@
+Opt-in (PYENV_PYPROJECT=1): when no .python-version is found, pick the highest installed Python satisfying project.requires-python in the nearest pyproject.toml, and show that file as the version origin (pyenv/pyenv#1233 'Utilize pyproject.toml (PEP518)')
