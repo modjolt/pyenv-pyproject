@@ -8,7 +8,7 @@ In [pyenv](https://github.com/pyenv/pyenv) **v2.9.0**, with `PYENV_PYPROJECT=1` 
 
 ## Try this mod
 
-**Where it works** (ModJolt 0.4.0-rc.3, adding this mod as someone else's code):
+**Where it works** (ModJolt 0.4.0-rc.4, adding this mod as someone else's code):
 
 | System | This mod | How we know |
 |---|---|---|
@@ -17,17 +17,19 @@ In [pyenv](https://github.com/pyenv/pyenv) **v2.9.0**, with `PYENV_PYPROJECT=1` 
 
 Build notes: No install or build step: pyenv is plain bash. Set `PYENV_PYPROJECT=1` in your shell to opt in.
 
-Paste this into Claude Code on your Mac (on Linux this mod is not yet verified):
+**1. Install ModJolt in Claude Code** (once): `/plugin install modjolt --marketplace modjolt/modjolt`. One plugin brings the skill and the `modjolt` command, pinned to the current release.
+
+**2.** Paste this into Claude Code on your Mac (on Linux this mod is not yet verified):
 
 ```text
-Give me pyenv/pyenv with this exact mod: https://github.com/modjolt/pyenv-pyproject/tree/686e582a12feda02aa734bc4a311f36f35c1ca6c/pyproject and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.3 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 0157dd5af28eb511f6777d3ef3fb35b0e6e86d9928a8ddb3c059999b18410053. Use a fresh copy of the pyenv version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me pyenv/pyenv with this exact mod: https://github.com/modjolt/pyenv-pyproject/tree/686e582a12feda02aa734bc4a311f36f35c1ca6c/pyproject and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the pyenv version the mod names. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
 ```
 
 This link is pinned to one exact version (commit `686e582a12feda02aa734bc4a311f36f35c1ca6c`); this page can change, the pinned files can't.
 
 **Before you paste it:**
 - Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
-- It needs Claude Code on macOS (Apple silicon) or Linux ([see PLATFORMS](https://github.com/modjolt/modjolt/blob/main/docs/PLATFORMS.md)), Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), on Linux also bubblewrap, and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
+- It needs Claude Code on macOS (Apple silicon) or Linux ([see PLATFORMS](https://github.com/modjolt/modjolt/blob/main/docs/PLATFORMS.md)), Node.js 22, git, on Linux also bubblewrap, and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
 - Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
 
 **What it does and doesn't do:** Only when opted in and no `.python-version` is found walking up: reads `requires-python` from the `[project]` table of the nearest `pyproject.toml` (one line, fixed patterns, never evaluated) and picks the highest installed plain CPython that satisfies it (`==`, `!=`, `<`, `<=`, `>`, `>=`, `~=`, comma-combined, `.*`); `pyenv version` shows `(set by …/pyproject.toml)`. `PYENV_VERSION`, `pyenv shell` and `.python-version` still win; if nothing installed matches it says so and exits 1. Not read: PyPy, prereleases, virtualenvs, multi-line values, Poetry's `tool.poetry.dependencies`. It picks the highest match, not the "exactly one qualifies" rule discussed upstream. Checked with fake installed versions in a throwaway `PYENV_ROOT` under `/bin/bash` 3.2 (40 assertions), and a guard of 346 runs of `version`, `version-name`, `local`, `global`, `which`, `exec`, `versions` and more that stay byte-identical to stock; pyenv's own bats tests were not run. Pure bash, no dependencies, no build. It answers [pyenv#1233](https://github.com/pyenv/pyenv/issues/1233); the upstream route is [#3673](https://github.com/pyenv/pyenv/pull/3673) plus selection on top.
