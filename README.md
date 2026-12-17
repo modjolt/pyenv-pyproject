@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by the pyenv project.
 
-**Runs on macOS.** Not tried on Linux yet.
-
 ![Terminal: with PYENV_PYPROJECT=1, pyenv version picks 3.12.10 from requires-python >=3.11,<3.13 in pyproject.toml; .python-version still wins; no match exits 1](images/demo.png)
 
 In [pyenv](https://github.com/pyenv/pyenv) **v2.9.0**, with `PYENV_PYPROJECT=1` set, a project with no `.python-version` gets the highest installed Python that satisfies `requires-python` in its `pyproject.toml`, and `pyenv version` says so. Without the variable, pyenv behaves exactly as before.
@@ -14,6 +12,8 @@ In [pyenv](https://github.com/pyenv/pyenv) **v2.9.0**, with `PYENV_PYPROJECT=1` 
 **Asked for in** [pyenv #1233](https://github.com/pyenv/pyenv/issues/1233) ([our answer](https://github.com/pyenv/pyenv/issues/1233#issuecomment-7674445078)).
 
 ## Install
+
+**Runs on macOS.** Not tried on Linux yet.
 
 **1.** Once, in Claude Code:
 
