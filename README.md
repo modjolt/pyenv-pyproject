@@ -11,6 +11,8 @@
 
 In [pyenv](https://github.com/pyenv/pyenv) **v2.9.0**, with `PYENV_PYPROJECT=1` set, a project with no `.python-version` gets the highest installed Python that satisfies `requires-python` in its `pyproject.toml`, and `pyenv version` says so. Without the variable, pyenv behaves exactly as before.
 
+**Asked for in** [pyenv #1233](https://github.com/pyenv/pyenv/issues/1233) ([our answer](https://github.com/pyenv/pyenv/issues/1233#issuecomment-7674445078)).
+
 ## Install
 
 **1.** Once, in Claude Code:
