@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the pyenv project.
 
-**Runs on macOS.** Linux is not recorded.
+**Runs on macOS.** Not tried on Linux yet.
 
 ![Terminal: with PYENV_PYPROJECT=1, pyenv version picks 3.12.10 from requires-python >=3.11,<3.13 in pyproject.toml; .python-version still wins; no match exits 1](images/demo.png)
 
